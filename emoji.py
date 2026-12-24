@@ -1,5 +1,6 @@
 import demoji
 demoji.download_codes()
-text = "Good morning! ☀️🌸"
-a1 = demoji.replace(text, "")
+text = str(input("Enter a emoji : "))
+
+a1 = demoji.findall(text)
 print(a1)
