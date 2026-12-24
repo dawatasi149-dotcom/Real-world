@@ -1,31 +1,42 @@
 import hashlib
 import pymupdf
 
-#helps to compare two pdf file 
 
-#converts pdf into hash code
+# Compare two PDF files
+
+# Get the SHA-256 hash of a file
 def file_hash(filename):
-    sha256=hashlib.sha256()
-    with open(filename,"rb") as file :
-        for chunk in iter(lambda:file.read(8192),b""):
+    sha256 = hashlib.sha256()
+    with open(filename, "rb") as file:
+        for chunk in iter(lambda: file.read(8192), b""):
             sha256.update(chunk)
     return sha256.hexdigest()
 
-#open pdf folder and join two page without space 
-def exact_same(filename):
+
+# Extract the text from all pages of a PDF
+def extract_text(filename):
     with pymupdf.open(filename) as document:
         return "\n".join(page.get_text() for page in document)
 
-#compare two pdf file and give its result 
-def com_pdf(pdf1,pdf2):
-  if file_hash(pdf1)==file_hash(pdf2):
-      return "pdf is exactly same"
-  
-  if exact_same(pdf1)==exact_same(pdf2):
-     return "both pdf are different but both contain same text "
-  return "both pdf are completely differnt"
 
-print(com_pdf("file1.pdf","file2.pdf"))
-  
+# Compare two PDF files and return the result
+def compare_pdfs(pdf1, pdf2):
+    if file_hash(pdf1) == file_hash(pdf2):
+        return "PDFs are exactly the same"
+
+    text1 = extract_text(pdf1)
+    text2 = extract_text(pdf2)
+
+    if not text1.strip() and not text2.strip():
+        return "Files differ, but no text was found to compare (scanned PDFs?)"
+
+    if text1 == text2:
+        return "Files differ, but the extracted text is the same"
+
+    return "Files differ, and so does the extracted text"
 
 
+try:
+    print(compare_pdfs("file1.pdf", "file2.pdf"))
+except FileNotFoundError as error:
+    print(f"File not found: {error}")
